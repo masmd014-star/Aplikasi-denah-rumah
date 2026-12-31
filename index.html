@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pembuat Denah & Rancangan Rumah</title>
+<style>
+  :root {
+    --primary: #1e40af;
+    --primary-dark: #1e3a8a;
+    --primary-light: #dbeafe;
+    --accent: #0f766e;
+    --danger: #dc2626;
+    --warning: #d97706;
+    --warning-bg: #fef3c7;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 40px;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: #fff;
+    padding: 18px 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+  header p { font-size: 0.82rem; opacity: 0.9; margin-top: 2px; }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  @media (min-width: 960px) {
+    .container { grid-template-columns: 420px 1fr; align-items: start; }
+    .sticky-col { position: sticky; top: 82px; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid #e2e8f0;
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.06);
+  }
+  .card h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .field { margin-bottom: 10px; }
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 4px;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    background: #fff;
+    color: var(--text);
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(30,64,175,0.12);
+  }
+  input[type="color"] {
+    padding: 2px;
+    height: 38px;
+    cursor: pointer;
+  }
+  textarea { resize: vertical; min-height: 60px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.05s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: #0d625b; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-outline {
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-outline:hover { background: #f8fafc; }
+  .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .room-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; max-height: 320px; overflow-y: auto; }
+  .room-item {
+    display: grid;
+    grid-template-columns: 1fr 64px 64px auto;
+    gap: 6px;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px;
+  }
+  .room-item .r-name { font-size: 0.84rem; font-weight: 600; }
+  .room-item .r-sub { font-size: 0.72rem; color: var(--muted); }
+  .room-item input { padding: 5px 6px; font-size: 0.8rem; }
+  .alert {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    margin-bottom: 12px;
+    border: 1px solid transparent;
+  }
+  .alert-warn { background: var(--warning-bg); border-color: #f59e0b; color: #78350f; }
+  .alert-ok { background: #dcfce7; border-color: #22c55e; color: #14532d; }
+  .disclaimer {
+    background: #eff6ff;
+    border-left: 4px solid var(--primary);
+    padding: 8px 12px;
+    font-size: 0.78rem;
+    color: #1e3a8a;
+    border-radius: 4px;
+    margin-top: 10px;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: #334155;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .canvas-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 8px;
+    text-align: center;
+  }
+  canvas, svg.preview-svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    border-radius: 6px;
+  }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .stat-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+  }
+  .stat-box .val { font-size: 1.15rem; font-weight: 700; color: var(--primary-dark); }
+  .stat-box .lbl { font-size: 0.74rem; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 8px; }
+  th, td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; }
+  th { background: #f1f5f9; font-weight: 700; }
+  .saved-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    margin-bottom: 8px;
+  }
+  .saved-item .info { font-size: 0.84rem; }
+  .saved-item .info small { display: block; color: var(--muted); font-size: 0.75rem; }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    z-index: 999;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    display: none;
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 12px;
+    padding: 18px;
+    max-width: 360px;
+    width: 100%;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  }
+  .modal-box h3 { font-size: 1rem; margin-bottom: 8px; color: var(--text); }
+  .modal-box p { font-size: 0.86rem; color: #475569; margin-bottom: 14px; }
+  .badge {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-weight: 700;
+  }
+  @media print {
+    header, .no-print, .tabs, .btn-row, .saved-section { display: none !important; }
+    .container { display: block; padding: 0; }
+    .card { box-shadow: none; border: 1px solid #999; margin-bottom: 12px; page-break-inside: avoid; }
+    .tab-panel { display: block !important; margin-bottom: 16px; }
+    body { background: #fff; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏠 Pembuat Denah & Rancangan Rumah</h1>
+  <p>Rancangan awal otomatis tanpa API key • Denah 2D, Tampak Depan, Ilustrasi 3D, Interior & Perkiraan Material</p>
+</header>
+
+<div class="container">
+  <!-- KOLOM INPUT -->
+  <div class="col-input no-print">
+    <div class="card">
+      <h2>1. Data Utama Rancangan</h2>
+      <div class="field">
+        <label for="projectName">Nama Rancangan</label>
+        <input type="text" id="projectName" value="Rumah Minimalis 8x12m" placeholder="Contoh: Rumah Pak Budi">
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="landW">Lebar Tanah (m)</label>
+          <input type="number" id="landW" value="10" min="3" max="100" step="0.5">
+        </div>
+        <div class="field">
+          <label for="landL">Panjang Tanah (m)</label>
+          <input type="number" id="landL" value="15" min="4" max="150" step="0.5">
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label for="bldgW">Lebar Bang. (m)</label>
+          <input type="number" id="bldgW" value="8" min="2" max="100" step="0.5">
+        </div>
+        <div class="field">
+          <label for="bldgL">Panjang Bang. (m)</label>
+          <input type="number" id="bldgL" value="12" min="3" max="150" step="0.5">
+        </div>
+        <div class="field">
+          <label for="floors">Jml. Lantai</label>
+          <select id="floors">
+            <option value="1" selected>1 Lantai</option>
+            <option value="2">2 Lantai</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="facing">Arah Hadap Rumah</label>
+          <select id="facing">
+            <option value="Utara">Utara</option>
+            <option value="Timur">Timur</option>
+            <option value="Selatan" selected>Selatan</option>
+            <option value="Barat">Barat</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="roadPos">Posisi Jalan</label>
+          <select id="roadPos">
+            <option value="Bawah" selected>Di Depan (Bawah)</option>
+            <option value="Atas">Di Belakang (Atas)</option>
+            <option value="Kiri">Di Samping Kiri</option>
+            <option value="Kanan">Di Samping Kanan</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="roofModel">Model Atap Utama</label>
+          <select id="roofModel">
+            <option value="Limasan" selected>Limasan</option>
+            <option value="Pelana">Pelana</option>
+            <option value="Joglo">Joglo</option>
+            <option value="Dak Beton">Dak Beton</option>
+            <option value="Miring Satu Sisi">Miring Satu Sisi</option>
+            <option value="Sandar">Sandar</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="houseStyle">Gaya Rumah</label>
+          <select id="houseStyle">
+            <option value="Minimalis Modern" selected>Minimalis Modern</option>
+            <option value="Klasik">Klasik</option>
+            <option value="Joglo Jawa">Joglo Jawa</option>
+            <option value="Tropis">Tropis</option>
+            <option value="Sederhana">Sederhana</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="terraceRoof">Model Atap / Kanopi Teras</label>
+          <select id="terraceRoof">
+            <option value="Galvalum Miring" selected>Galvalum Miring (Kanopi)</option>
+            <option value="Galvalum Datar">Galvalum Datar (Minimalis)</option>
+            <option value="Galvalum Lengkung">Galvalum Lengkung (Carport)</option>
+            <option value="Dak Beton Teras">Dak Beton Teras</option>
+            <option value="Limasan Teras">Limasan / Genteng Teras</option>
+            <option value="Tanpa Kanopi">Tanpa Kanopi</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="roofMaterial">Rangka & Penutup Atap</label>
+          <select id="roofMaterial">
+            <option value="Galvalum" selected>Rangka Galvalum (Baja Ringan)</option>
+            <option value="Genteng">Genteng Tanah Liat / Beton</option>
+            <option value="Spandek">Spandek / Galvalum Lembaran</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="wallColor">Warna Cat Dinding</label>
+          <input type="color" id="wallColor" value="#f5f2eb">
+        </div>
+        <div class="field">
+          <label for="roofColor">Warna Atap</label>
+          <input type="color" id="roofColor" value="#7c2d12">
+        </div>
+      </div>
+      <div class="field">
+        <label for="budget">Anggaran Perkiraan (Opsional, Rp)</label>
+        <input type="number" id="budget" placeholder="Contoh: 250000000" min="0" step="1000000">
+      </div>
+      <div class="field">
+        <label for="notes">Catatan Khusus</label>
+        <textarea id="notes" placeholder="Contoh: Kamar utama dekat taman belakang, ventilasi silang..."></textarea>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h2>2. Tambah & Kelola Ruangan <span class="badge" id="roomCountBadge">0 Ruangan</span></h2>
+      <div class="grid-3">
+        <div class="field" style="grid-column: span 3;">
+          <label for="newRoomType">Jenis Ruangan</label>
+          <select id="newRoomType">
+            <option value="Ruang Tamu">Ruang Tamu</option>
+            <option value="Ruang Keluarga">Ruang Keluarga</option>
+            <option value="Kamar Tidur">Kamar Tidur</option>
+            <option value="Kamar Mandi">Kamar Mandi</option>
+            <option value="Dapur">Dapur</option>
+            <option value="Ruang Makan">Ruang Makan</option>
+            <option value="Musala">Musala</option>
+            <option value="Garasi/Carport">Garasi/Carport</option>
+            <option value="Teras">Teras</option>
+            <option value="Taman">Taman</option>
+            <option value="Gudang">Gudang</option>
+            <option value="Ruang Cuci/Jemur">Ruang Cuci/Jemur</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="newRoomW">Lebar (m)</label>
+          <input type="number" id="newRoomW" value="3" min="1" max="30" step="0.5">
+        </div>
+        <div class="field">
+          <label for="newRoomL">Panjang (m)</label>
+          <input type="number" id="newRoomL" value="3" min="1" max="30" step="0.5">
+        </div>
+        <div class="field">
+          <label for="newRoomQty">Jumlah</label>
+          <input type="number" id="newRoomQty" value="1" min="1" max="10" step="1">
+        </div>
+      </div>
+      <button type="button" class="btn btn-accent" style="width:100%;" onclick="addRoom()">+ Tambah Ruangan</button>
+
+      <div class="room-list" id="roomList"></div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="renderAll()" style="flex:1;">Perbarui Pratinjau</button>
+        <button type="button" class="btn btn-outline" onclick="saveProject()">Simpan Rancangan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KOLOM HASIL -->
+  <div class="col-output sticky-col">
+    <div id="areaAlert"></div>
+
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="val" id="statLand">150 m²</div>
+        <div class="lbl">Luas Tanah</div>
+      </div>
+      <div class="stat-box">
+        <div class="val" id="statBldg">96 m²</div>
+        <div class="lbl">Total Luas Bangunan</div>
+      </div>
+      <div class="stat-box">
+        <div class="val" id="statRooms">0 m²</div>
+        <div class="lbl">Total Luas Ruangan</div>
+      </div>
+      <div class="stat-box">
+        <div class="val" id="statRemain">0 m²</div>
+        <div class="lbl">Sisa / Selisih</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs no-print">
+        <button type="button" class="tab-btn active" onclick="switchTab('denah', this)">📐 Denah 2D</button>
+        <button type="button" class="tab-btn" onclick="switchTab('tampak', this)">🏡 Tampak Depan & 3D</button>
+        <button type="button" class="tab-btn" onclick="switchTab('interior', this)">🛋️ Interior</button>
+        <button type="button" class="tab-btn" onclick="switchTab('material', this)">🧱 Material Kasar</button>
+      </div>
+
+      <!-- TAB DENAH 2D -->
+      <div id="tab-denah" class="tab-panel active">
+        <h2>Denah 2D Otomatis (P = Pintu, J = Jendela)</h2>
+        <div class="canvas-wrap">
+          <canvas id="floorplanCanvas" width="840" height="620"></canvas>
+        </div>
+        <div class="btn-row no-print">
+          <button type="button" class="btn btn-primary" onclick="downloadPNG()">Unduh Denah PNG</button>
+          <button type="button" class="btn btn-accent" onclick="copySummary()">Salin Ringkasan</button>
+          <button type="button" class="btn btn-outline" onclick="window.print()">Cetak</button>
+        </div>
+        <div class="disclaimer">
+          <strong>Catatan:</strong> Gambar denah bersifat <strong>rancangan awal / ilustrasi</strong>, bukan gambar kerja tukang atau arsitek resmi. Ukuran ruangan mengikuti isian pengguna secara langsung.
+        </div>
+      </div>
+
+      <!-- TAB TAMPAK DEPAN & 3D -->
+      <div id="tab-tampak" class="tab-panel">
+        <h2>Tampak Depan & Ilustrasi 3D (<span id="roofStyleLabel">Limasan • Minimalis Modern</span>)</h2>
+        <div class="canvas-wrap" style="margin-bottom:12px;">
+          <div style="font-size:0.8rem;font-weight:700;color:#475569;margin-bottom:4px;">Tampak Depan (Ilustrasi Vektor)</div>
+          <svg id="frontViewSvg" class="preview-svg" viewBox="0 0 700 320" width="700" height="320"></svg>
+        </div>
+        <div class="canvas-wrap">
+          <div style="font-size:0.8rem;font-weight:700;color:#475569;margin-bottom:4px;">Perspektif 3D Isometrik (Ilustrasi Vektor)</div>
+          <svg id="view3dSvg" class="preview-svg" viewBox="0 0 700 340" width="700" height="340"></svg>
+        </div>
+        <div class="disclaimer">
+          <strong>Catatan:</strong> Tampak depan dan ilustrasi 3D dibuat secara vektor otomatis dari model atap, gaya, dan warna pilihan Anda (tanpa API key). Bersifat <strong>rancangan awal / ilustrasi</strong>, bukan gambar kerja tukang atau arsitek.
+        </div>
+      </div>
+
+      <!-- TAB INTERIOR -->
+      <div id="tab-interior" class="tab-panel">
+        <h2>Ilustrasi Interior Ruang Utama (<span id="interiorStyleLabel">Minimalis Modern</span>)</h2>
+        <div class="canvas-wrap">
+          <svg id="interiorSvg" class="preview-svg" viewBox="0 0 700 340" width="700" height="340"></svg>
+        </div>
+        <div class="disclaimer">
+          <strong>Catatan:</strong> Gambar interior adalah <strong>ilustrasi sederhana</strong> sesuai gaya rumah pilihan Anda untuk membantu membayangkan suasana ruangan. Bukan gambar kerja resmi.
+        </div>
+      </div>
+
+      <!-- TAB MATERIAL KASAR -->
+      <div id="tab-material" class="tab-panel">
+        <h2>Perkiraan Kebutuhan Material Kasar</h2>
+        <div id="materialTableWrap"></div>
+        <div class="disclaimer" style="background:#fef3c7;border-left-color:#d97706;color:#78350f;">
+          <strong>Peringatan:</strong> Seluruh angka di atas adalah <strong>perkiraan kasar, bukan RAB resmi</strong>. Kebutuhan nyata di lapangan dipengaruhi struktur tanah, tinggi dinding, jenis pondasi, kualitas bahan, dan upah tukang setempat.
+        </div>
+      </div>
+    </div>
+
+    <!-- DAFTAR TERSIMPAN -->
+    <div class="card saved-section" style="margin-top:16px;">
+      <h2>Rancangan Tersimpan (localStorage)</h2>
+      <div id="savedList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KONFIRMASI HAPUS -->
+<div id="confirmModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3>Konfirmasi Hapus</h3>
+    <p id="confirmMessage">Hapus rancangan ini dari daftar tersimpan?</p>
+    <div class="btn-row" style="justify-content:flex-end;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeConfirmModal()">Batal</button>
+      <button type="button" class="btn btn-danger btn-sm" id="confirmOkBtn">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const STORAGE_KEY = 'denah_rumah_saved_v1';
+
+  let rooms = [
+    { id: 'r1', type: 'Teras', w: 3, l: 2 },
+    { id: 'r2', type: 'Ruang Tamu', w: 3, l: 4 },
+    { id: 'r3', type: 'Ruang Keluarga', w: 4, l: 4 },
+    { id: 'r4', type: 'Kamar Tidur', w: 3, l: 3.5 },
+    { id: 'r5', type: 'Kamar Tidur', w: 3, l: 3 },
+    { id: 'r6', type: 'Kamar Mandi', w: 2, l: 2 },
+    { id: 'r7', type: 'Dapur', w: 3, l: 2.5 },
+    { id: 'r8', type: 'Ruang Makan', w: 3, l: 3 }
+  ];
+
+  const ROOM_COLORS = {
+    'Ruang Tamu': '#dbeafe',
+    'Ruang Keluarga': '#e0e7ff',
+    'Kamar Tidur': '#fef3c7',
+    'Kamar Mandi': '#cffafe',
+    'Dapur': '#ffedd5',
+    'Ruang Makan': '#fce7f3',
+    'Musala': '#dcfce7',
+    'Garasi/Carport': '#e2e8f0',
+    'Teras': '#f1f5f9',
+    'Taman': '#bbf7d0',
+    'Gudang': '#f3e8ff',
+    'Ruang Cuci/Jemur': '#ecfccb'
+  };
+
+  let editingProjectId = null;
+  let pendingDeleteId = null;
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => { t.style.display = 'none'; }, 2600);
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function getFormData() {
+    return {
+      name: document.getElementById('projectName').value.trim() || 'Rancangan Rumah',
+      landW: Math.max(1, parseFloat(document.getElementById('landW').value) || 0),
+      landL: Math.max(1, parseFloat(document.getElementById('landL').value) || 0),
+      bldgW: Math.max(1, parseFloat(document.getElementById('bldgW').value) || 0),
+      bldgL: Math.max(1, parseFloat(document.getElementById('bldgL').value) || 0),
+      floors: parseInt(document.getElementById('floors').value, 10) || 1,
+      facing: document.getElementById('facing').value,
+      roadPos: document.getElementById('roadPos').value,
+      roofModel: document.getElementById('roofModel').value,
+      houseStyle: document.getElementById('houseStyle').value,
+      terraceRoof: document.getElementById('terraceRoof').value,
+      roofMaterial: document.getElementById('roofMaterial').value,
+      wallColor: document.getElementById('wallColor').value,
+      roofColor: document.getElementById('roofColor').value,
+      budget: document.getElementById('budget').value.trim(),
+      notes: document.getElementById('notes').value.trim(),
+      rooms: rooms.map(r => ({ ...r }))
+    };
+  }
+
+  function addRoom() {
+    const type = document.getElementById('newRoomType').value;
+    const w = Math.max(1, parseFloat(document.getElementById('newRoomW').value) || 3);
+    const l = Math.max(1, parseFloat(document.getElementById('newRoomL').value) || 3);
+    const qty = Math.max(1, Math.min(10, parseInt(document.getElementById('newRoomQty').value, 10) || 1));
+    for (let i = 0; i < qty; i++) {
+      rooms.push({ id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), type, w, l });
+    }
+    renderRoomList();
+    renderAll();
+    showToast(qty + ' ' + type + ' ditambahkan');
+  }
+
+  function updateRoom(id, field, val) {
+    const r = rooms.find(x => x.id === id);
+    if (!r) return;
+    if (field === 'type') r.type = val;
+    else r[field] = Math.max(1, parseFloat(val) || 1);
+    renderRoomList(false);
+    renderAll();
+  }
+
+  function removeRoom(id) {
+    rooms = rooms.filter(x => x.id !== id);
+    renderRoomList();
+    renderAll();
+  }
+
+  function renderRoomList(rebuild = true) {
+    document.getElementById('roomCountBadge').textContent = rooms.length + ' Ruangan';
+    if (!rebuild) return;
+    const wrap = document.getElementById('roomList');
+    if (rooms.length === 0) {
+      wrap.innerHTML = '<div style="font-size:0.82rem;color:#64748b;text-align:center;padding:10px;">Belum ada ruangan. Tambahkan di atas.</div>';
+      return;
+    }
+    wrap.innerHTML = rooms.map(r => {
+      const area = (r.w * r.l).toFixed(1).replace(/\.0$/, '');
+      return `<div class="room-item">
+        <div>
+          <div class="r-name">${r.type}</div>
+          <div class="r-sub">${r.w}×${r.l} m = ${area} m²</div>
+        </div>
+        <input type="number" step="0.5" min="1" value="${r.w}" title="Lebar (m)" onchange="updateRoom('${r.id}','w',this.value)">
+        <input type="number" step="0.5" min="1" value="${r.l}" title="Panjang (m)" onchange="updateRoom('${r.id}','l',this.value)">
+        <button type="button" class="btn btn-danger btn-sm" onclick="removeRoom('${r.id}')" title="Hapus">✕</button>
+      </div>`;
+    }).join('');
+  }
+
+  function updateStatsAndAlert(d) {
+    const landArea = d.landW * d.landL;
+    const bldgArea = d.bldgW * d.bldgL * d.floors;
+    const roomArea = d.rooms.reduce((s, r) => s + (r.w * r.l), 0);
+    const diff = bldgArea - roomArea;
+
+    document.getElementById('statLand').textContent = landArea.toFixed(1).replace(/\.0$/, '') + ' m²';
+    document.getElementById('statBldg').textContent = bldgArea.toFixed(1).replace(/\.0$/, '') + ' m²';
+    document.getElementById('statRooms').textContent = roomArea.toFixed(1).replace(/\.0$/, '') + ' m²';
+    document.getElementById('statRemain').textContent = (diff >= 0 ? '+' : '') + diff.toFixed(1).replace(/\.0$/, '') + ' m²';
+
+    const alertEl = document.getElementById('areaAlert');
+    const msgs = [];
+    if (d.bldgW > d.landW || d.bldgL > d.landL) {
+      msgs.push(`<strong>Peringatan ukuran tanah:</strong> Bangunan (${d.bldgW}×${d.bldgL} m) melebihi lahan (${d.landW}×${d.landL} m). Sesuaikan lebar/panjang bangunan atau lahan.`);
+    }
+    if (roomArea > bldgArea) {
+      msgs.push(`<strong>Peringatan luas ruangan:</strong> Total luas ruangan (<strong>${roomArea.toFixed(1)} m²</strong>) melebihi total luas bangunan (<strong>${bldgArea.toFixed(1)} m²</strong>) sebesar <strong>${(roomArea - bldgArea).toFixed(1)} m²</strong>. Saran: perkecil ukuran beberapa ruangan, kurangi jumlah ruangan, atau tambah menjadi 2 lantai / perluas bangunan.`);
+    }
+    if (msgs.length > 0) {
+      alertEl.innerHTML = `<div class="alert alert-warn">${msgs.join('<br>')}</div>`;
+    } else {
+      alertEl.innerHTML = `<div class="alert alert-ok">✅ Ukuran ruangan (${roomArea.toFixed(1)} m²) muat di dalam total luas bangunan (${bldgArea.toFixed(1)} m²). Sisa ruang sirkulasi/dinding: <strong>${diff.toFixed(1)} m²</strong>.</div>`;
+    }
+  }
+
+  function packRooms(roomList, maxW, maxL) {
+    const placed = [];
+    let x = 0, y = 0, rowH = 0;
+    const sorted = [...roomList].sort((a, b) => b.l - a.l);
+    for (const r of sorted) {
+      const rw = r.w;
+      const rl = r.l;
+      if (x + rw > maxW + 0.001 && x > 0) {
+        x = 0;
+        y += rowH;
+        rowH = 0;
+      }
+      placed.push({ ...r, x, y });
+      x += rw;
+      if (rl > rowH) rowH = rl;
+    }
+    return placed;
+  }
+
+  function drawFloorplan(d) {
+    const canvas = document.getElementById('floorplanCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    // Judul & Info
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${d.name} (${d.bldgW}×${d.bldgL} m • ${d.floors} Lt)`, 24, 30);
+    ctx.fillStyle = '#475569';
+    ctx.font = '12px sans-serif';
+    ctx.fillText(`Lahan: ${d.landW}×${d.landL} m | Hadap: ${d.facing} | Atap: ${d.roofModel} | Gaya: ${d.houseStyle}`, 24, 50);
+
+    // Kompas / Arah Mata Angin
+    const cx = W - 55, cy = 48;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = '#1e40af';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#1e40af';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('U', 0, -26);
+    ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(-5, 0); ctx.lineTo(5, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#64748b';
+    ctx.beginPath(); ctx.moveTo(0, 18); ctx.lineTo(-5, 0); ctx.lineTo(5, 0); ctx.closePath(); ctx.fill();
+    ctx.fillText(d.facing[0], 0, 34);
+    ctx.restore();
+
+    // Area gambar
+    const pad = 75;
+    const availW = W - pad * 2;
+    const availL = H - 150;
+    const placed = packRooms(d.rooms, d.bldgW, d.bldgL);
+    const maxUsedW = Math.max(d.landW, d.bldgW, ...placed.map(p => p.x + p.w));
+    const maxUsedL = Math.max(d.landL, d.bldgL, ...placed.map(p => p.y + p.l));
+    const scale = Math.min(availW / maxUsedW, availL / maxUsedL);
+
+    const startX = (W - maxUsedW * scale) / 2;
+    const startY = 85 + (availL - maxUsedL * scale) / 2;
+
+    // Posisi Jalan
+    ctx.fillStyle = '#475569';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    if (d.roadPos === 'Bawah') {
+      ctx.fillRect(startX - 20, startY + d.landL * scale + 10, d.landW * scale + 40, 26);
+      ctx.fillStyle = '#fff';
+      ctx.fillText('JALAN', startX + (d.landW * scale) / 2, startY + d.landL * scale + 28);
+    } else if (d.roadPos === 'Atas') {
+      ctx.fillRect(startX - 20, startY - 34, d.landW * scale + 40, 26);
+      ctx.fillStyle = '#fff';
+      ctx.fillText('JALAN', startX + (d.landW * scale) / 2, startY - 16);
+    } else if (d.roadPos === 'Kiri') {
+      ctx.fillRect(startX - 36, startY - 10, 28, d.landL * scale + 20);
+      ctx.save();
+      ctx.translate(startX - 22, startY + (d.landL * scale) / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = '#fff';
+      ctx.fillText('JALAN', 0, 4);
+      ctx.restore();
+    } else {
+      ctx.fillRect(startX + d.landW * scale + 10, startY - 10, 28, d.landL * scale + 20);
+      ctx.save();
+      ctx.translate(startX + d.landW * scale + 24, startY + (d.landL * scale) / 2);
+      ctx.rotate(Math.PI / 2);
+      ctx.fillStyle = '#fff';
+      ctx.fillText('JALAN', 0, 4);
+      ctx.restore();
+    }
+
+    // Garis Batas Tanah
+    ctx.save();
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.5;
+    ctx.fillStyle = '#f0fdf4';
+    ctx.fillRect(startX, startY, d.landW * scale, d.landL * scale);
+    ctx.strokeRect(startX, startY, d.landW * scale, d.landL * scale);
+    ctx.restore();
+
+    // Offset Bangunan di dalam tanah
+    const bx = startX + Math.max(0, (d.landW - d.bldgW) / 2) * scale;
+    const by = startY + Math.max(0, (d.landL - d.bldgL) / 2) * scale;
+
+    // Outline Bangunan
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(bx, by, d.bldgW * scale, d.bldgL * scale);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(bx, by, d.bldgW * scale, d.bldgL * scale);
+
+    // Gambar tiap ruangan
+    placed.forEach(r => {
+      const rx = bx + r.x * scale;
+      const ry = by + r.y * scale;
+      const rw = r.w * scale;
+      const rl = r.l * scale;
+      const overflow = (r.x + r.w > d.bldgW + 0.01) || (r.y + r.l > d.bldgL + 0.01);
+
+      ctx.fillStyle = overflow ? '#fee2e2' : (ROOM_COLORS[r.type] || '#f8fafc');
+      ctx.fillRect(rx, ry, rw, rl);
+
+      ctx.strokeStyle = overflow ? '#dc2626' : '#1e293b';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(rx, ry, rw, rl);
+
+      // Tanda Pintu (P) di sisi bawah ruangan
+      const pX = rx + rw * 0.25;
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(pX, ry + rl - 3, Math.min(24, rw * 0.35), 6);
+      ctx.fillStyle = '#b91c1c';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('P', pX + Math.min(12, rw * 0.175), ry + rl - 6);
+
+      // Tanda Jendela (J) di sisi atas ruangan
+      const jX = rx + rw * 0.55;
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(jX, ry);
+      ctx.lineTo(jX + Math.min(24, rw * 0.35), ry);
+      ctx.stroke();
+      ctx.fillStyle = '#0369a1';
+      ctx.fillText('J', jX + Math.min(12, rw * 0.175), ry + 12);
+
+      // Nama & Ukuran ruangan
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `bold ${Math.max(10, Math.min(13, rw / 8))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(r.type, rx + rw / 2, ry + rl / 2 - 2);
+      ctx.fillStyle = '#334155';
+      ctx.font = `${Math.max(9, Math.min(11, rw / 9))}px sans-serif`;
+      ctx.fillText(`${r.w}×${r.l} m`, rx + rw / 2, ry + rl / 2 + 12);
+    });
+
+    // Skala bar di bawah
+    const barM = 2;
+    const barPx = barM * scale;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(24, H - 28);
+    ctx.lineTo(24 + barPx, H - 28);
+    ctx.moveTo(24, H - 33); ctx.lineTo(24, H - 23);
+    ctx.moveTo(24 + barPx, H - 33); ctx.lineTo(24 + barPx, H - 23);
+    ctx.stroke();
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`Skala: 0 — ${barM} meter`, 24, H - 12);
+
+    ctx.fillStyle = '#64748b';
+    ctx.textAlign = 'right';
+    ctx.fillText('Keterangan: P = Pintu, J = Jendela | Rancangan awal / ilustrasi', W - 24, H - 12);
+  }
+
+  function renderFrontAnd3D(d) {
+    document.getElementById('roofStyleLabel').textContent = `${d.roofModel} • ${d.houseStyle} • Teras: ${d.terraceRoof}`;
+    const wc = d.wallColor;
+    const rc = d.roofColor;
+    const f = d.floors;
+    const wallH = f === 2 ? 150 : 95;
+    const baseY = 265;
+    const topY = baseY - wallH;
+
+    // Gambar Atap Utama pada Tampak Depan
+    let roofSvg = '';
+    if (d.roofModel === 'Pelana') {
+      roofSvg = `<polygon points="150,${topY} 350,${topY - 75} 550,${topY}" fill="${rc}" stroke="#1e293b" stroke-width="2"/>`;
+    } else if (d.roofModel === 'Limasan') {
+      roofSvg = `<polygon points="145,${topY} 225,${topY - 68} 475,${topY - 68} 555,${topY}" fill="${rc}" stroke="#1e293b" stroke-width="2"/>`;
+    } else if (d.roofModel === 'Joglo') {
+      roofSvg = `<polygon points="135,${topY} 230,${topY - 40} 470,${topY - 40} 565,${topY}" fill="${rc}" stroke="#1e293b" stroke-width="2"/>
+                 <polygon points="230,${topY - 40} 295,${topY - 95} 405,${topY - 95} 470,${topY - 40}" fill="${rc}" stroke="#1e293b" stroke-width="2"/>`;
+    } else if (d.roofModel === 'Dak Beton') {
+      roofSvg = `<rect x="160" y="${topY - 18}" width="380" height="18" fill="#64748b" stroke="#1e293b" stroke-width="2"/>
+                 <rect x="165" y="${topY - 26}" width="370" height="8" fill="${rc}"/>`;
+    } else if (d.roofModel === 'Miring Satu Sisi') {
+      roofSvg = `<polygon points="150,${topY - 10} 550,${topY - 72} 550,${topY} 150,${topY}" fill="${rc}" stroke="#1e293b" stroke-width="2"/>`;
+    } else {
+      // Sandar
+      roofSvg = `<polygon points="155,${topY - 58} 545,${topY - 10} 545,${topY} 155,${topY}" fill="${rc}" stroke="#1e293b" stroke-width="2"/>`;
+    }
+
+    // Gambar Atap/Kanopi Teras pada Tampak Depan
+    let terraceSvg = '';
+    if (d.terraceRoof === 'Galvalum Miring') {
+      terraceSvg = `
+        <polygon points="270,${baseY - 72} 415,${baseY - 58} 415,${baseY - 52} 270,${baseY - 64}" fill="#475569" stroke="#1e293b" stroke-width="1.5"/>
+        <line x1="278" y1="${baseY - 64}" x2="278" y2="${baseY}" stroke="#334155" stroke-width="4"/>
+        <line x1="406" y1="${baseY - 52}" x2="406" y2="${baseY}" stroke="#334155" stroke-width="4"/>
+        <text x="342" y="${baseY - 76}" font-size="9" text-anchor="middle" fill="#1e293b">Kanopi Galvalum</text>
+      `;
+    } else if (d.terraceRoof === 'Galvalum Datar') {
+      terraceSvg = `
+        <rect x="268" y="${baseY - 74}" width="150" height="8" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
+        <line x1="276" y1="${baseY - 66}" x2="276" y2="${baseY}" stroke="#475569" stroke-width="4"/>
+        <line x1="408" y1="${baseY - 66}" x2="408" y2="${baseY}" stroke="#475569" stroke-width="4"/>
+        <text x="343" y="${baseY - 79}" font-size="9" text-anchor="middle" fill="#1e293b">Galvalum Datar</text>
+      `;
+    } else if (d.terraceRoof === 'Galvalum Lengkung') {
+      terraceSvg = `
+        <path d="M268,${baseY - 60} Q343,${baseY - 94} 418,${baseY - 60} L418,${baseY - 54} Q343,${baseY - 86} 268,${baseY - 54} Z" fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>
+        <line x1="276" y1="${baseY - 55}" x2="276" y2="${baseY}" stroke="#334155" stroke-width="4"/>
+        <line x1="410" y1="${baseY - 55}" x2="410" y2="${baseY}" stroke="#334155" stroke-width="4"/>
+        <text x="343" y="${baseY - 84}" font-size="9" text-anchor="middle" fill="#1e293b">Galvalum Lengkung</text>
+      `;
+    } else if (d.terraceRoof === 'Dak Beton Teras') {
+      terraceSvg = `
+        <rect x="265" y="${baseY - 78}" width="156" height="12" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>
+        <rect x="273" y="${baseY - 66}" width="8" height="66" fill="${wc}" stroke="#1e293b"/>
+        <rect x="405" y="${baseY - 66}" width="8" height="66" fill="${wc}" stroke="#1e293b"/>
+      `;
+    } else if (d.terraceRoof === 'Limasan Teras') {
+      terraceSvg = `
+        <polygon points="262,${baseY - 64} 305,${baseY - 88} 381,${baseY - 88} 424,${baseY - 64}" fill="${rc}" stroke="#1e293b" stroke-width="1.5"/>
+        <rect x="275" y="${baseY - 64}" width="6" height="64" fill="#78350f" stroke="#1e293b"/>
+        <rect x="405" y="${baseY - 64}" width="6" height="64" fill="#78350f" stroke="#1e293b"/>
+      `;
+    }
+
+    const upperWindows = f === 2 ? `
+      <rect x="210" y="${topY + 20}" width="55" height="42" fill="#bae6fd" stroke="#1e293b" stroke-width="2"/>
+      <rect x="435" y="${topY + 20}" width="55" height="42" fill="#bae6fd" stroke="#1e293b" stroke-width="2"/>
+      <line x1="170" y1="${topY + 75}" x2="530" y2="${topY + 75}" stroke="#64748b" stroke-width="4"/>
+    ` : '';
+
+    document.getElementById('frontViewSvg').innerHTML = `
+      <rect x="0" y="0" width="700" height="320" fill="#e0f2fe"/>
+      <rect x="0" y="${baseY}" width="700" height="55" fill="#86efac"/>
+      <rect x="0" y="290" width="700" height="30" fill="#cbd5e1"/>
+      <rect x="170" y="${topY}" width="360" height="${wallH}" fill="${wc}" stroke="#1e293b" stroke-width="2"/>
+      ${upperWindows}
+      ${roofSvg}
+      <rect x="315" y="${baseY - 70}" width="46" height="70" fill="#78350f" stroke="#1e293b" stroke-width="2"/>
+      <circle cx="353" cy="${baseY - 35}" r="3" fill="#fbbf24"/>
+      <rect x="210" y="${baseY - 58}" width="60" height="42" fill="#bae6fd" stroke="#1e293b" stroke-width="2"/>
+      <rect x="425" y="${baseY - 58}" width="60" height="42" fill="#bae6fd" stroke="#1e293b" stroke-width="2"/>
+      ${terraceSvg}
+      <rect x="160" y="${baseY - 8}" width="380" height="8" fill="#64748b"/>
+      <text x="350" y="310" font-size="12" text-anchor="middle" fill="#334155" font-weight="bold">Tampak Depan — ${d.houseStyle} (${d.roofModel}) • Teras: ${d.terraceRoof}</text>
+    `;
+
+    // 3D Isometrik sederhana
+    const yOff = f === 2 ? 35 : 0;
+    const roof3d = d.roofModel === 'Dak Beton'
+      ? `<polygon points="170,${140 - yOff} 350,${188 - yOff} 530,${140 - yOff} 350,${95 - yOff}" fill="#64748b" stroke="#1e293b" stroke-width="2"/>`
+      : `<polygon points="160,${142 - yOff} 350,${192 - yOff} 350,${75 - yOff}" fill="${rc}" stroke="#1e293b" stroke-width="2"/>
+         <polygon points="350,${192 - yOff} 540,${142 - yOff} 350,${75 - yOff}" fill="${rc}" opacity="0.85" stroke="#1e293b" stroke-width="2"/>`;
+
+    const terrace3d = d.terraceRoof === 'Tanpa Kanopi' ? '' : `
+      <polygon points="215,208 300,231 275,248 190,225" fill="${d.terraceRoof.includes('Galvalum') ? '#475569' : (d.terraceRoof === 'Dak Beton Teras' ? '#94a3b8' : rc)}" stroke="#1e293b" stroke-width="1.5"/>
+      <line x1="194" y1="226" x2="194" y2="255" stroke="#334155" stroke-width="3"/>
+      <line x1="271" y1="247" x2="271" y2="274" stroke="#334155" stroke-width="3"/>
+    `;
+
+    document.getElementById('view3dSvg').innerHTML = `
+      <rect x="0" y="0" width="700" height="340" fill="#f0f9ff"/>
+      <polygon points="80,245 350,315 620,245 350,175" fill="#bbf7d0" stroke="#4ade80"/>
+      <polygon points="180,235 350,280 350,${185 - yOff} 180,${140 - yOff}" fill="${wc}" stroke="#1e293b" stroke-width="2"/>
+      <polygon points="350,280 520,235 520,${140 - yOff} 350,${185 - yOff}" fill="${wc}" opacity="0.88" stroke="#1e293b" stroke-width="2"/>
+      <polygon points="245,252 275,260 275,212 245,204" fill="#78350f" stroke="#1e293b"/>
+      <polygon points="400,250 450,236 450,200 400,214" fill="#bae6fd" stroke="#1e293b"/>
+      ${terrace3d}
+      ${roof3d}
+      <text x="350" y="328" font-size="12" text-anchor="middle" fill="#334155" font-weight="bold">Ilustrasi 3D — ${d.bldgW}×${d.bldgL} m • ${f} Lt • Atap ${d.roofModel} • ${d.roofMaterial}</text>
+    `;
+  }
+
+  function renderInterior(d) {
+    document.getElementById('interiorStyleLabel').textContent = d.houseStyle;
+    const sofaColor = d.houseStyle === 'Joglo Jawa' ? '#92400e'
+      : d.houseStyle === 'Klasik' ? '#7f1d1d'
+      : d.houseStyle === 'Tropis' ? '#166534'
+      : '#334155';
+
+    document.getElementById('interiorSvg').innerHTML = `
+      <rect x="0" y="0" width="700" height="340" fill="#f8fafc"/>
+      <polygon points="0,240 700,240 700,340 0,340" fill="#e2d9c8" stroke="#cbd5e1"/>
+      <rect x="80" y="40" width="540" height="200" fill="${d.wallColor}" stroke="#94a3b8" stroke-width="2"/>
+      <rect x="460" y="75" width="120" height="95" fill="#bae6fd" stroke="#475569" stroke-width="3"/>
+      <line x1="520" y1="75" x2="520" y2="170" stroke="#475569" stroke-width="2"/>
+      <rect x="200" y="78" width="110" height="65" fill="#fff" stroke="#78350f" stroke-width="4"/>
+      <circle cx="255" cy="110" r="18" fill="${d.roofColor}" opacity="0.7"/>
+      <rect x="170" y="185" width="230" height="65" rx="10" fill="${sofaColor}" stroke="#0f172a" stroke-width="2"/>
+      <rect x="180" y="210" width="210" height="38" rx="6" fill="#fff" opacity="0.18"/>
+      <rect x="225" y="262" width="120" height="18" rx="4" fill="#92400e" stroke="#0f172a"/>
+      <rect x="235" y="280" width="10" height="24" fill="#78350f"/>
+      <rect x="325" y="280" width="10" height="24" fill="#78350f"/>
+      <rect x="105" y="210" width="32" height="38" fill="#b45309"/>
+      <circle cx="121" cy="190" r="24" fill="#16a34a"/>
+      <text x="350" y="325" font-size="12" text-anchor="middle" fill="#334155" font-weight="bold">Ilustrasi Interior Ruang Utama — Gaya ${d.houseStyle}</text>
+    `;
+  }
+
+  function renderMaterials(d) {
+    const floorArea = d.bldgW * d.bldgL * d.floors;
+    const perim = 2 * (d.bldgW + d.bldgL) * d.floors;
+    const wallArea = Math.round(perim * 3.5 + floorArea * 0.45);
+    const roofArea = Math.round(d.bldgW * d.bldgL * (d.roofModel === 'Dak Beton' ? 1.05 : 1.3));
+    const hebel = Math.round(wallArea * 8.5);
+    const cement = Math.round(floorArea * 1.45 + wallArea * 0.25);
+    const sand = (floorArea * 0.14 + wallArea * 0.04).toFixed(1);
+    const iron = Math.round(floorArea * (d.floors === 2 ? 12 : 7.5));
+    const tiles = Math.round(roofArea * 14);
+    const galvalumBatang = Math.round(roofArea * 0.9);
+    const rengBatang = Math.round(roofArea * 0.7);
+    const terasLuas = d.terraceRoof === 'Tanpa Kanopi' ? 0 : Math.max(6, Math.round(d.bldgW * 1.5));
+
+    document.getElementById('materialTableWrap').innerHTML = `
+      <table>
+        <thead>
+          <tr><th>Item Material / Komponen</th><th>Perkiraan Kasar</th><th>Satuan</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Luas Bangunan Total</td><td>${floorArea.toFixed(1)}</td><td>m²</td></tr>
+          <tr><td>Luas Dinding Perkiraan</td><td>${wallArea}</td><td>m²</td></tr>
+          <tr><td>Luas Atap Perkiraan (${d.roofModel})</td><td>${roofArea}</td><td>m²</td></tr>
+          <tr><td>Bata Ringan / Hebel</td><td>~${hebel.toLocaleString('id-ID')}</td><td>buah</td></tr>
+          <tr><td>Semen (50 kg)</td><td>~${cement}</td><td>sak</td></tr>
+          <tr><td>Pasir</td><td>~${sand}</td><td>m³</td></tr>
+          <tr><td>Besi Beton (Campuran)</td><td>~${iron}</td><td>kg</td></tr>
+          <tr><td>${d.roofModel === 'Dak Beton' ? 'Waterproofing / Dak' : (d.roofMaterial === 'Spandek' ? 'Atap Spandek / Galvalum' : 'Genteng / Seng')}</td><td>~${d.roofModel === 'Dak Beton' || d.roofMaterial === 'Spandek' ? roofArea : tiles.toLocaleString('id-ID')}</td><td>${d.roofModel === 'Dak Beton' || d.roofMaterial === 'Spandek' ? 'm²' : 'buah'}</td></tr>
+          <tr><td>Rangka Galvalum (Kanal C)</td><td>~${galvalumBatang}</td><td>batang (6m)</td></tr>
+          <tr><td>Reng Galvalum</td><td>~${rengBatang}</td><td>batang (6m)</td></tr>
+          <tr><td>Kanopi / Atap Teras (${d.terraceRoof})</td><td>${terasLuas > 0 ? '~' + terasLuas : '0'}</td><td>m²</td></tr>
+        </tbody>
+      </table>
+    `;
+  }
+
+  function renderAll() {
+    const d = getFormData();
+    updateStatsAndAlert(d);
+    drawFloorplan(d);
+    renderFrontAnd3D(d);
+    renderInterior(d);
+    renderMaterials(d);
+  }
+
+  function downloadPNG() {
+    const canvas = document.getElementById('floorplanCanvas');
+    const a = document.createElement('a');
+    a.download = (document.getElementById('projectName').value.trim() || 'denah-rumah').replace(/\s+/g, '_') + '.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+    showToast('Denah PNG diunduh');
+  }
+
+  function copySummary() {
+    const d = getFormData();
+    const roomArea = d.rooms.reduce((s, r) => s + r.w * r.l, 0);
+    const lines = [
+      `RANCANGAN RUMAH: ${d.name}`,
+      `Tanah: ${d.landW}×${d.landL} m (${(d.landW * d.landL).toFixed(1)} m²)`,
+      `Bangunan: ${d.bldgW}×${d.bldgL} m, ${d.floors} Lantai (${(d.bldgW * d.bldgL * d.floors).toFixed(1)} m²)`,
+      `Model atap: ${d.roofModel} (${d.roofMaterial}) | Gaya: ${d.houseStyle}`,
+      `Atap / Kanopi Teras: ${d.terraceRoof}`,
+      `Total luas ruangan: ${roomArea.toFixed(1)} m²`,
+      d.budget ? `Anggaran perkiraan: Rp ${Number(d.budget).toLocaleString('id-ID')}` : '',
+      d.notes ? `Catatan: ${d.notes}` : '',
+      'Daftar Ruangan:',
+      ...d.rooms.map(r => `- ${r.type}: ${r.w}×${r.l} m (${(r.w * r.l).toFixed(1)} m²)`)
+    ].filter(Boolean).join('\n');
+
+    const ta = document.createElement('textarea');
+    ta.value = lines;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('Ringkasan disalin ke clipboard');
+    } catch (e) {
+      showToast('Gagal menyalin ringkasan');
+    }
+    document.body.removeChild(ta);
+  }
+
+  function getSavedProjects() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+    catch { return []; }
+  }
+
+  function saveProject() {
+    const d = getFormData();
+    const list = getSavedProjects();
+    if (editingProjectId) {
+      const idx = list.findIndex(x => x.id === editingProjectId);
+      if (idx >= 0) list[idx] = { ...d, id: editingProjectId, savedAt: new Date().toLocaleString('id-ID') };
+      editingProjectId = null;
+    } else {
+      list.unshift({ ...d, id: 'proj_' + Date.now(), savedAt: new Date().toLocaleString('id-ID') });
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    renderSavedList();
+    showToast('Rancangan tersimpan di browser');
+  }
+
+  function loadProject(id) {
+    const p = getSavedProjects().find(x => x.id === id);
+    if (!p) return;
+    editingProjectId = p.id;
+    document.getElementById('projectName').value = p.name;
+    document.getElementById('landW').value = p.landW;
+    document.getElementById('landL').value = p.landL;
+    document.getElementById('bldgW').value = p.bldgW;
+    document.getElementById('bldgL').value = p.bldgL;
+    document.getElementById('floors').value = p.floors;
+    document.getElementById('facing').value = p.facing;
+    document.getElementById('roadPos').value = p.roadPos;
+    document.getElementById('roofModel').value = p.roofModel;
+    document.getElementById('houseStyle').value = p.houseStyle;
+    if (p.terraceRoof) document.getElementById('terraceRoof').value = p.terraceRoof;
+    if (p.roofMaterial) document.getElementById('roofMaterial').value = p.roofMaterial;
+    document.getElementById('wallColor').value = p.wallColor;
+    document.getElementById('roofColor').value = p.roofColor;
+    document.getElementById('budget').value = p.budget || '';
+    document.getElementById('notes').value = p.notes || '';
+    rooms = p.rooms.map(r => ({ ...r }));
+    renderRoomList();
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showToast('Rancangan dimuat: ' + p.name);
+  }
+
+  function deleteProject(id) {
+    pendingDeleteId = id;
+    document.getElementById('confirmModal').classList.add('show');
+  }
+
+  function closeConfirmModal() {
+    pendingDeleteId = null;
+    document.getElementById('confirmModal').classList.remove('show');
+  }
+
+  document.getElementById('confirmOkBtn').addEventListener('click', () => {
+    if (!pendingDeleteId) return;
+    const list = getSavedProjects().filter(x => x.id !== pendingDeleteId);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    if (editingProjectId === pendingDeleteId) editingProjectId = null;
+    closeConfirmModal();
+    renderSavedList();
+    showToast('Rancangan dihapus');
+  });
+
+  function renderSavedList() {
+    const list = getSavedProjects();
+    const wrap = document.getElementById('savedList');
+    if (list.length === 0) {
+      wrap.innerHTML = '<div style="font-size:0.82rem;color:#64748b;">Belum ada rancangan tersimpan.</div>';
+      return;
+    }
+    wrap.innerHTML = list.map(p => `
+      <div class="saved-item">
+        <div class="info">
+          <strong>${p.name}</strong>
+          <small>${p.bldgW}×${p.bldgL} m • ${p.floors} Lt • ${p.roofModel} • ${p.rooms.length} ruang • ${p.savedAt}</small>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadProject('${p.id}')">Edit / Muat</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="deleteProject('${p.id}')">Hapus</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  ['projectName','landW','landL','bldgW','bldgL','floors','facing','roadPos','roofModel','houseStyle','terraceRoof','roofMaterial','wallColor','roofColor','budget','notes'].forEach(id => {
+    document.getElementById(id).addEventListener('input', renderAll);
+    document.getElementById(id).addEventListener('change', renderAll);
+  });
+
+  renderRoomList();
+  renderAll();
+  renderSavedList();
+</script>
+</body>
+</html>
